@@ -1,0 +1,802 @@
+[
+  {
+    "row": {
+      "Age": 0,
+      "Type": 2,
+      "Gender": 1,
+      "Quantity": 1,
+      "MaturitySize": 1,
+      "Health": 1,
+      "FurLength": 1,
+      "Breed1": 266,
+      "Breed2": 299
+    },
+    "p": 0.08333037661773345,
+    "flags": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "score": 36.30329981236331
+  },
+  {
+    "row": {
+      "Age": 0,
+      "Type": 1,
+      "Gender": 1,
+      "Quantity": 1,
+      "MaturitySize": 1,
+      "Health": 2,
+      "FurLength": 2,
+      "Breed1": 307,
+      "Breed2": 141
+    },
+    "p": 0.09198601358295756,
+    "flags": [
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "score": 34.98902062163806
+  },
+  {
+    "row": {
+      "Age": 1,
+      "Type": 2,
+      "Gender": 2,
+      "Quantity": 1,
+      "MaturitySize": 2,
+      "Health": 1
+    },
+    "p": 0.11102461949492934,
+    "flags": [
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "score": 39.731854222950915
+  },
+  {
+    "row": {
+      "Age": 1,
+      "Type": 1,
+      "Gender": 2,
+      "Quantity": 1,
+      "MaturitySize": 2,
+      "Health": 2
+    },
+    "p": 0.20881629282037928,
+    "flags": [
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "score": 37.84614929712773
+  },
+  {
+    "row": {
+      "Age": 2,
+      "Type": 2,
+      "Gender": 1,
+      "Quantity": 1,
+      "MaturitySize": 3,
+      "Health": 1,
+      "FurLength": 3,
+      "Breed1": 266,
+      "Breed2": 0
+    },
+    "p": 0.04289684988038132,
+    "flags": [
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "score": 37.10329584150042
+  },
+  {
+    "row": {
+      "Age": 2,
+      "Type": 1,
+      "Gender": 1,
+      "Quantity": 1,
+      "MaturitySize": 3,
+      "Health": 2,
+      "FurLength": 1,
+      "Breed1": 307,
+      "Breed2": 0
+    },
+    "p": 0.20055984827218598,
+    "flags": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "score": 38.58900275275504
+  },
+  {
+    "row": {
+      "Age": 3,
+      "Type": 2,
+      "Gender": 2,
+      "Quantity": 1,
+      "MaturitySize": 1,
+      "Health": 1,
+      "FurLength": 1,
+      "Breed1": 299,
+      "Breed2": 299
+    },
+    "p": 0.18765844947894741,
+    "flags": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "score": 38.58900275275504
+  },
+  {
+    "row": {
+      "Age": 3,
+      "Type": 1,
+      "Gender": 2,
+      "Quantity": 1,
+      "MaturitySize": 1,
+      "Health": 2,
+      "FurLength": 2,
+      "Breed1": 141,
+      "Breed2": 141
+    },
+    "p": 0.1563633621231973,
+    "flags": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "score": 37.76043543686304
+  },
+  {
+    "row": {
+      "Age": 5,
+      "Type": 2,
+      "Gender": 2,
+      "Quantity": 1,
+      "MaturitySize": 3,
+      "Health": 1,
+      "FurLength": 3,
+      "Breed1": 299,
+      "Breed2": 0
+    },
+    "p": 0.15220908800213495,
+    "flags": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "score": 37.76043543686304
+  },
+  {
+    "row": {
+      "Age": 5,
+      "Type": 1,
+      "Gender": 2,
+      "Quantity": 1,
+      "MaturitySize": 3,
+      "Health": 2,
+      "FurLength": 1,
+      "Breed1": 141,
+      "Breed2": 0
+    },
+    "p": 0.18967733656045213,
+    "flags": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "score": 37.33186613553959
+  },
+  {
+    "row": {
+      "Age": 6,
+      "Type": 2,
+      "Gender": 1,
+      "Quantity": 1,
+      "MaturitySize": 1,
+      "Health": 1,
+      "FurLength": 1,
+      "Breed1": 266,
+      "Breed2": 299
+    },
+    "p": 0.31358890508582143,
+    "flags": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "score": 36.703297826931866
+  },
+  {
+    "row": {
+      "Age": 6,
+      "Type": 1,
+      "Gender": 1,
+      "Quantity": 1,
+      "MaturitySize": 1,
+      "Health": 2,
+      "FurLength": 2,
+      "Breed1": 307,
+      "Breed2": 141
+    },
+    "p": 0.570285933040443,
+    "flags": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1
+    ],
+    "score": 33.76045529117751
+  },
+  {
+    "row": {
+      "Age": 7,
+      "Type": 2,
+      "Gender": 2,
+      "Quantity": 1,
+      "MaturitySize": 2,
+      "Health": 1,
+      "FurLength": 2,
+      "Breed1": 299,
+      "Breed2": 0
+    },
+    "p": 0.3607222060302469,
+    "flags": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "score": 37.389008709049385
+  },
+  {
+    "row": {
+      "Age": 7,
+      "Type": 1,
+      "Gender": 2,
+      "Quantity": 1,
+      "MaturitySize": 2,
+      "Health": 2,
+      "FurLength": 3,
+      "Breed1": 141,
+      "Breed2": 0
+    },
+    "p": 0.1404844926767828,
+    "flags": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "score": 35.18901962892234
+  },
+  {
+    "row": {
+      "Age": 11,
+      "Type": 2,
+      "Gender": 2,
+      "Quantity": 1,
+      "MaturitySize": 3,
+      "Health": 1,
+      "FurLength": 3,
+      "Breed1": 299,
+      "Breed2": 0
+    },
+    "p": 0.23082427441779907,
+    "flags": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "score": 37.389008709049385
+  },
+  {
+    "row": {
+      "Age": 11,
+      "Type": 1,
+      "Gender": 2,
+      "Quantity": 1,
+      "MaturitySize": 3,
+      "Health": 2,
+      "FurLength": 1,
+      "Breed1": 141,
+      "Breed2": 0
+    },
+    "p": 0.23629343894305158,
+    "flags": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "score": 35.18901962892234
+  },
+  {
+    "row": {
+      "Age": 12,
+      "Type": 2,
+      "Gender": 1,
+      "Quantity": 1,
+      "MaturitySize": 1,
+      "Health": 1,
+      "FurLength": 1,
+      "Breed1": 266,
+      "Breed2": 299
+    },
+    "p": 0.4126296734405803,
+    "flags": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "score": 37.389008709049385
+  },
+  {
+    "row": {
+      "Age": 12,
+      "Type": 1,
+      "Gender": 1,
+      "Quantity": 1,
+      "MaturitySize": 1,
+      "Health": 2,
+      "FurLength": 2,
+      "Breed1": 307,
+      "Breed2": 141
+    },
+    "p": 0.6041566298646238,
+    "flags": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "score": 35.18901962892234
+  },
+  {
+    "row": {
+      "Age": 13,
+      "Type": 2,
+      "Gender": 2,
+      "Quantity": 1,
+      "MaturitySize": 2,
+      "Health": 1,
+      "FurLength": 2,
+      "Breed1": 299,
+      "Breed2": 0
+    },
+    "p": 0.4039675525937708,
+    "flags": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "score": 37.389008709049385
+  },
+  {
+    "row": {
+      "Age": 13,
+      "Type": 1,
+      "Gender": 2,
+      "Quantity": 1,
+      "MaturitySize": 2,
+      "Health": 2,
+      "FurLength": 3,
+      "Breed1": 141,
+      "Breed2": 0
+    },
+    "p": 0.14033803052711055,
+    "flags": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "score": 35.18901962892234
+  },
+  {
+    "row": {
+      "Age": 30,
+      "Type": 2,
+      "Gender": 1,
+      "Quantity": 1,
+      "MaturitySize": 1,
+      "Health": 1,
+      "FurLength": 1,
+      "Breed1": 266,
+      "Breed2": 299
+    },
+    "p": 0.409374544778365,
+    "flags": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "score": 37.389008709049385
+  },
+  {
+    "row": {
+      "Age": 30,
+      "Type": 1,
+      "Gender": 1,
+      "Quantity": 1,
+      "MaturitySize": 1,
+      "Health": 2,
+      "FurLength": 2,
+      "Breed1": 307,
+      "Breed2": 141
+    },
+    "p": 0.6440308427421492,
+    "flags": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "score": 35.18901962892234
+  },
+  {
+    "row": {
+      "Age": 84,
+      "Type": 2,
+      "Gender": 3,
+      "Quantity": 3,
+      "MaturitySize": 1,
+      "Health": 1,
+      "FurLength": 1,
+      "Breed1": 266,
+      "Breed2": 299
+    },
+    "p": 0.5593058390404889,
+    "flags": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "score": 37.389008709049385
+  },
+  {
+    "row": {
+      "Age": 84,
+      "Type": 1,
+      "Gender": 3,
+      "Quantity": 3,
+      "MaturitySize": 1,
+      "Health": 2,
+      "FurLength": 2,
+      "Breed1": 307,
+      "Breed2": 141
+    },
+    "p": 0.7815820951426412,
+    "flags": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "score": 35.18901962892234
+  },
+  {
+    "row": {
+      "Age": 255,
+      "Type": 2,
+      "Gender": 2,
+      "Quantity": 1,
+      "MaturitySize": 1,
+      "Health": 1
+    },
+    "p": 0.5938452783045272,
+    "flags": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "score": 37.389008709049385
+  },
+  {
+    "row": {
+      "Age": 255,
+      "Type": 1,
+      "Gender": 2,
+      "Quantity": 1,
+      "MaturitySize": 1,
+      "Health": 2
+    },
+    "p": 0.5280164586582602,
+    "flags": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "score": 35.18901962892234
+  },
+  {
+    "row": {
+      "Age": 360,
+      "Type": 2,
+      "Gender": 1,
+      "Quantity": 1,
+      "MaturitySize": 1,
+      "Health": 1,
+      "FurLength": 1,
+      "Breed1": 266,
+      "Breed2": 299
+    },
+    "p": 0.4002230049943784,
+    "flags": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "score": 37.389008709049385
+  },
+  {
+    "row": {
+      "Age": 360,
+      "Type": 1,
+      "Gender": 1,
+      "Quantity": 1,
+      "MaturitySize": 1,
+      "Health": 2,
+      "FurLength": 2,
+      "Breed1": 307,
+      "Breed2": 141
+    },
+    "p": 0.7452377420495426,
+    "flags": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "score": 35.18901962892234
+  }
+]

@@ -1,0 +1,14 @@
+{
+  "webkit": "27.2",
+  "viewport": [
+    375,
+    812
+  ],
+  "touch": true,
+  "upload": true,
+  "return_code": true,
+  "reload": true,
+  "undo": true,
+  "duplicate_rejected": true,
+  "errors": []
+}

@@ -1,0 +1,43 @@
+{
+  "chromium": "158.0.8127.18",
+  "widths": [
+    320,
+    360,
+    390,
+    430,
+    768,
+    1024,
+    1280,
+    1440
+  ],
+  "axe": "4.14.1",
+  "violations": {
+    "welcome360": [],
+    "welcome1440": [],
+    "practice360": [],
+    "practice1440": [],
+    "editor360": [],
+    "editor1440": [],
+    "studio360": [],
+    "studio1440": [],
+    "explanation360": [],
+    "explanation1440": [],
+    "pledged360": [],
+    "pledged1440": [],
+    "recipient360": [],
+    "recipient1440": [],
+    "reconciliation360": [],
+    "reconciliation1440": [],
+    "challenge360": [],
+    "challenge1440": [],
+    "care360": [],
+    "care1440": [],
+    "cost360": [],
+    "cost1440": [],
+    "longText360": [],
+    "longText1440": [],
+    "longCard360": [],
+    "longCard1440": []
+  },
+  "errors": []
+}

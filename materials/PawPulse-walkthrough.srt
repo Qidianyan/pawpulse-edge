@@ -1,0 +1,119 @@
+1
+00:00:00,000 --> 00:00:03,400
+PawPulse Edge  /  Can one RM 39 bill be shared without losing track of promises?
+
+2
+00:00:03,400 --> 00:00:06,200
+Start with a photo and intake facts. Café is a practice entry.
+
+3
+00:00:06,200 --> 00:00:11,800
+Add coat and breed details if known. Missing facts keep the six-field model.
+
+4
+00:00:11,800 --> 00:00:14,600
+The rescuer sets the expense. The model only guides outreach.
+
+5
+00:00:14,600 --> 00:00:17,900
+The browser ranks open plans using 14,993 historical PetFinder listings.
+
+6
+00:00:17,900 --> 00:00:22,000
+31 slopes, then calibration. Check the reasons. Never deny care.
+
+7
+00:00:22,000 --> 00:00:26,200
+Five rescuer-disjoint folds. AUC 0.718. Brier 0.1769 vs 0.1884 with six fields.
+
+8
+00:00:26,200 --> 00:00:30,700
+Only 243 seniors. Their calibration error is higher. Keep human review.
+
+9
+00:00:30,700 --> 00:00:34,900
+Try twelve manual photo tags. The app recalculates locally.
+
+10
+00:00:34,900 --> 00:00:39,100
+Removing blur adds 3.63 model points. Extra views are unproven.
+
+11
+00:00:39,100 --> 00:00:46,000
+Across 9,912 photos, RMSE failed to beat the mean. Keep this exploratory.
+
+12
+00:00:46,000 --> 00:00:50,200
+A RM 39 expense can be split into smaller commitments.
+
+13
+00:00:50,200 --> 00:00:55,100
+A RM 5 pledge leaves RM 34 open. No money has moved.
+
+14
+00:00:55,100 --> 00:01:00,100
+Undo restores the balance. Share only public details with permission.
+
+15
+00:01:00,100 --> 00:01:06,700
+A second browser opens the snapshot. Links and files work without an account.
+
+16
+00:01:06,700 --> 00:01:11,600
+The supporter sends a return code for RM 15 to the organiser.
+
+17
+00:01:11,600 --> 00:01:15,200
+The organiser reviews the amount and category before accepting.
+
+18
+00:01:15,200 --> 00:01:19,900
+Reusing the same code is blocked. An intent is never a payment receipt.
+
+19
+00:01:19,900 --> 00:01:24,100
+The shelter can match references to its own statement. No donor names required.
+
+20
+00:01:24,100 --> 00:01:27,900
+A sandbox statement in the wrong currency is rejected.
+
+21
+00:01:27,900 --> 00:01:32,000
+A matching test row marks RM 15. The shelter must verify funds separately.
+
+22
+00:01:32,000 --> 00:01:36,400
+Import the same file twice. The total stays at RM 15.
+
+23
+00:01:36,400 --> 00:01:42,500
+A separate link leads to SPCA Selangor’s general fund. No affiliation or credit here.
+
+24
+00:01:42,500 --> 00:01:45,700
+A daily photo challenge invites a match. Votes and pledges stay local.
+
+25
+00:01:45,700 --> 00:01:51,700
+The same image is rejected. This browser cannot police other devices.
+
+26
+00:01:51,700 --> 00:01:57,000
+The proposed USD 2.99 pass includes a calendar and poster. Both are free to try.
+
+27
+00:01:57,000 --> 00:02:01,200
+Here is the actual 1600 × 2000 download. The pass has no live checkout.
+
+28
+00:02:01,200 --> 00:02:05,200
+Six cold loads each for 1,000 users. Pooled traffic costs about five US cents.
+
+29
+00:02:05,200 --> 00:02:10,300
+Double the traffic. Hosted inference still costs zero. Delivery is a projection.
+
+30
+00:02:10,300 --> 00:02:14,500
+A pilot would track verified gifts after refunds per eligible visitor.

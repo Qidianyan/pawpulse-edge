@@ -1,0 +1,9 @@
+/data/
+/research/
+*.csv
+*.zip
+.env*
+**/__pycache__/
+**/.pytest_cache/
+**/.ruff_cache/
+**/.ipynb_checkpoints/
