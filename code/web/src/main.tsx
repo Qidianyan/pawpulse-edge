@@ -1020,7 +1020,7 @@ const kopi: Pet = {
   fur: 1,
   broad: 1,
   second: 0,
-  image: "/kopi.webp",
+  image: import.meta.env.BASE_URL + "kopi.webp",
   cat: false,
   place: "Penang",
   age: 30,
@@ -1281,7 +1281,7 @@ function App() {
                 <CommunityFund />
               </div>
               <img
-                src="/kopi.webp"
+                src={kopi.image}
                 className="hero"
                 alt="A dog at the beach, editorial photograph"
               />
