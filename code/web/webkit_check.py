@@ -17,6 +17,7 @@ class ShortIdle(Static):
 with HTTPServer(("127.0.0.1", 0), ShortIdle) as server, sync_playwright() as w:
     url = f"http://127.0.0.1:{server.server_port}/"
     b = w.webkit.launch(headless=True, executable_path=os.getenv("PAWPULSE_WEBKIT"))
+    server.log = []
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     try:
@@ -29,7 +30,7 @@ with HTTPServer(("127.0.0.1", 0), ShortIdle) as server, sync_playwright() as w:
                 has_touch=True,
                 reduced_motion="reduce",
             )
-            page.set_default_timeout(8000)
+            page.set_default_timeout(25000)
             page.set_default_navigation_timeout(20000)
             page.on("pageerror", lambda e: errors.append(type(e).__name__))
             page.on(

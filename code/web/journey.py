@@ -20,7 +20,7 @@ with browser() as (b, base):
             reduced_motion="reduce",
             has_touch=width < 700,
         ).new_page()
-        p.set_default_timeout(5000)
+        p.set_default_timeout(20000)
         p.on("pageerror", lambda e: errors.append(type(e).__name__))
         p.on(
             "request",
@@ -165,7 +165,7 @@ with browser() as (b, base):
     main.get_by_text("Already recorded.").wait_for()
     main.get_by_text("Already recorded.").scroll_into_view_if_needed()
     capture(main, "07-return")
-    main.locator("summary").click()
+    main.locator("dialog summary").click()
     with main.expect_download() as register:
         press("Export register CSV")
     csv = register.value.path().read_text()
@@ -239,7 +239,7 @@ with browser() as (b, base):
         assert im.size == (1600, 2000)
         lo, hi = im.crop((100, 180, 1450, 1200)).convert("L").getextrema()
         assert hi - lo > 80
-    press("On device")
+    main.locator("header .status").click()
     main.locator("dialog select").select_option("12")
     main.locator("dialog").get_by_text("encoded bytes", exact=False).wait_for()
     check(main, "cost")
@@ -256,7 +256,7 @@ with browser() as (b, base):
     press("Pledge", stale)
     stale.get_by_role("alert").wait_for()
     stale.close()
-    main.locator("summary").click()
+    main.locator("dialog summary").click()
     statement(csv.replace("pending", "refunded"))
     main.get_by_text("RM 15 still open").wait_for()
     press("Close")

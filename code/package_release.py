@@ -27,7 +27,17 @@ def check_public(entries):
             or set(parts)
             & {"..", "data", "research", "official_kaggle", ".git", "node_modules"}
             or name.lower().endswith(
-                (".csv", ".zip", ".parquet", ".tsv", ".gz", ".xlsx", ".tar")
+                (
+                    ".jpg",
+                    ".jpeg",
+                    ".csv",
+                    ".zip",
+                    ".parquet",
+                    ".tsv",
+                    ".gz",
+                    ".xlsx",
+                    ".tar",
+                )
             )
         ):
             raise ValueError("Private data or nested archive in release")
@@ -52,6 +62,10 @@ def check_public(entries):
     fragments = set()
     fingerprints = set()
     files = list(private.rglob("*.csv"))
+    sizes = {len(blob) for blob in entries.values()}
+    for path in private.rglob("*.jpg"):
+        if path.stat().st_size in sizes:
+            fingerprints.add(digest(path.read_bytes()))
     for path in files:
         fingerprints.add(digest(path.read_bytes()))
         with path.open(encoding="utf-8-sig", newline="") as fh:
@@ -123,6 +137,9 @@ def source_files():
             "index.html",
             "tsconfig.json",
             "vite.config.ts",
+            "sw-template.js",
+            "offline.py",
+            "photo_check.py",
             "benchmark.py",
             "corpus_check.py",
             "harness.py",
@@ -136,6 +153,12 @@ def source_files():
         WEB / "src" / x
         for x in (
             "engine.ts",
+            "vision.ts",
+            "bench-entry.ts",
+            "Coach.tsx",
+            "SharePoster.tsx",
+            "lang.ts",
+            "ms.json",
             "engine.test.ts",
             "main.tsx",
             "Campaign.tsx",
@@ -147,7 +170,16 @@ def source_files():
     ]
     files += [
         WEB / "public" / x
-        for x in ("NOTICE.txt", "kopi.webp", "luna.webp", "milo.webp", "maple.webp")
+        for x in (
+            "manifest.webmanifest",
+            "paw192.png",
+            "paw512.png",
+            "NOTICE.txt",
+            "kopi.webp",
+            "luna.webp",
+            "milo.webp",
+            "maple.webp",
+        )
     ]
     files += [
         M / x
@@ -160,6 +192,13 @@ def source_files():
             "sensitivity.json",
             "browser-checks.json",
             "interaction.json",
+            "offline-qa.json",
+            "photo-check.json",
+            "Studio-MS-390.png",
+            "Studio-MS-1440.png",
+            "PawPulse-WhatsApp.png",
+            "PawPulse-Story.png",
+            "PawPulse-Print.png",
             "PawPulse-walkthrough.mp4",
             "PawPulse-walkthrough.srt",
             "Demo_Video_Script_Under3Min.md",

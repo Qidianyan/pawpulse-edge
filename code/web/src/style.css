@@ -1040,3 +1040,126 @@ dialog .notice:not(:empty) {
   min-width: 0;
   max-width: 100%;
 }
+.utilities,
+.sharebox > div {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.utilities {
+  justify-content: flex-end;
+}
+.locale {
+  color: var(--berry);
+  background: none;
+  border: 1px solid #ac8e99;
+  font-size: 13px;
+  padding: 8px 14px;
+}
+.coach,
+.sharebox,
+.more {
+  border-radius: 22px;
+  padding: clamp(16px, 3vw, 34px);
+  margin: 24px 0;
+  background: #f1eee4;
+  border: 1px solid var(--rule);
+  overflow-wrap: anywhere;
+}
+.coach h2 {
+  margin: 12px 0 18px;
+}
+.coach details {
+  border-top: 1px solid #c9bfb0;
+  padding-top: 12px;
+}
+.coach summary,
+.more summary {
+  cursor: pointer;
+  font-weight: 650;
+  color: #70324e;
+  padding-block: 10px;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+  gap: 10px;
+}
+.metrics div {
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--paper);
+  font-size: 14px;
+}
+.metrics strong {
+  display: block;
+  color: var(--berry);
+  font: 560 29px Print;
+  margin-top: 8px;
+}
+.more fieldset {
+  margin-top: 14px;
+  min-width: 0;
+  border: 0;
+  padding: 0;
+}
+.sharebox {
+  padding: 18px;
+}
+.sharebox > div {
+  margin-top: 12px;
+}
+.sharebox button {
+  font-size: 14px;
+  padding: 10px 14px;
+}
+.sharebox span {
+  display: block;
+  margin-top: 8px;
+}
+@media (max-width: 1080px) {
+  header .wrap {
+    flex-wrap: wrap;
+    row-gap: 4px;
+    padding: 10px 0;
+  }
+  nav {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+@media (max-width: 740px) {
+  .utilities {
+    flex-direction: column;
+    align-items: end;
+    gap: 2px;
+  }
+  .locale,
+  .status {
+    font-size: 12px;
+    padding: 6px;
+    min-height: 36px;
+  }
+  .logo {
+    font-size: 21px;
+  }
+  .heading h1 {
+    font-size: clamp(26px, 7vw, 42px);
+  }
+  .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sharebox button {
+    width: 100%;
+    justify-content: center;
+  }
+  header .wrap {
+    column-gap: 4px;
+  }
+  .coach,
+  .more {
+    border-radius: 16px;
+  }
+}

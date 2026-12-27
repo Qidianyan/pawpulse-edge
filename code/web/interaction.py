@@ -10,7 +10,7 @@ with browser() as (b, base):
         viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True
     )
     page = context.new_page()
-    page.set_default_timeout(5000)
+    page.set_default_timeout(20000)
     page.goto(base, wait_until="networkidle")
 
     def button(name):

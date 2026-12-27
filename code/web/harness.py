@@ -16,11 +16,18 @@ MATERIALS = ROOT.parents[1] / "materials"
 
 
 class Static(BaseHTTPRequestHandler):
+    timeout = 1
+
     def log_message(self, *args):
         pass
 
     def do_GET(self):
         path = urlsplit(self.path).path
+        if path.startswith("/pawpulse-edge/"):
+            path = path[len("/pawpulse-edge") :]
+        if getattr(self.server, "disconnected", False):
+            self.server.denied.append(path)
+            return self.send_error(503)
         file = (DIST / (path.lstrip("/") or "index.html")).resolve()
         if not file.is_relative_to(DIST) or not file.is_file():
             return self.send_error(404)
@@ -29,7 +36,12 @@ class Static(BaseHTTPRequestHandler):
         self.send_header(
             "Content-Type", mimetypes.guess_type(file)[0] or "application/octet-stream"
         )
-        self.send_header("Cache-Control", "public, max-age=600")
+        self.send_header(
+            "Cache-Control",
+            "no-cache"
+            if file.name in ("sw.js", "index.html")
+            else "public, max-age=600",
+        )
         if file.suffix in (".html", ".css", ".js") and "gzip" in self.headers.get(
             "Accept-Encoding", ""
         ):
@@ -38,12 +50,17 @@ class Static(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
+        self.server.log.append(
+            {"file": path, "bytes": len(body), "raw": file.stat().st_size}
+        )
 
 
 @contextmanager
-def browser():
+def browser(*, server_info=False):
     assert (DIST / "index.html").exists()
     with HTTPServer(("127.0.0.1", 0), Static) as server, sync_playwright() as w:
+        server.log = []
+        server.denied = []
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
         try:
@@ -56,7 +73,8 @@ def browser():
                 ]
             )
             try:
-                yield b, f"http://127.0.0.1:{server.server_port}/"
+                base = f"http://127.0.0.1:{server.server_port}/"
+                yield (b, base, server) if server_info else (b, base)
             finally:
                 b.close()
         finally:

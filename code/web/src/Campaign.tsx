@@ -1,3 +1,5 @@
+import { SharePoster } from "./SharePoster";
+import { tr, bi, isMalay, setLocale } from "./lang";
 import { useState } from "react";
 import { Clipboard, ArrowUpRight } from "lucide-react";
 import {
@@ -19,19 +21,19 @@ import {
 export function CommunityFund() {
   return (
     <aside className="cost">
-      <small>Independent giving</small>
-      <h3>Support SPCA Selangor</h3>
+      <small>{tr("Independent giving")}</small>
+      <h3>{tr("Support SPCA Selangor")}</h3>
       <p>
-        Give directly to the shelter’s general fund. This is separate from
-        individual pet pledges. No affiliation, payment tracking or credit
-        toward this card.
+        {tr(
+          "Give directly to the shelter’s general fund. This is separate from individual pet pledges. No affiliation, payment tracking or credit toward this card.",
+        )}
       </p>
       <a
         href="https://www.spca.org.my/donation-form/"
         target="_blank"
         rel="noopener noreferrer"
       >
-        Open official donation form (new tab) <ArrowUpRight size={16} />
+        {tr("Open official donation form (new tab)")} <ArrowUpRight size={16} />
       </a>
     </aside>
   );
@@ -57,7 +59,9 @@ export function Campaign({
   function commit(next: Entry[], message: string) {
     if (!record(next)) {
       setMsg(
-        "Could not save. Check storage or reload if another tab made changes.",
+        tr(
+          "Could not save. Check storage or reload if another tab made changes.",
+        ),
       );
       return false;
     }
@@ -73,22 +77,24 @@ export function Campaign({
     );
   }
   async function importStatement(file: File) {
-    if (file.size > 100000) return setMsg("Choose a statement under 100 KB.");
+    if (file.size > 100000)
+      return setMsg(tr("Choose a statement under 100 KB."));
     setBusy(true);
-    setMsg("Checking references…");
+    setMsg(tr("Checking references…"));
     try {
       const { next, changes } = reconcile(await file.text(), p.id, ledger);
-      if (changes) commit(next, changes + " statement updates saved locally.");
-      else setMsg("No changes. Statement already applied.");
+      if (changes)
+        commit(next, changes + " " + tr("statement updates saved locally."));
+      else setMsg(tr("No changes. Statement already applied."));
     } catch (e) {
-      setMsg((e as Error).message);
+      setMsg(tr((e as Error).message));
     } finally {
       setBusy(false);
     }
   }
   async function copy() {
     setBusy(true);
-    setMsg("Preparing photo…");
+    setMsg(tr("Preparing photo…"));
     try {
       const fragment = await share(p, gaps);
       parse(fragment);
@@ -96,12 +102,12 @@ export function Campaign({
       setUrl(link);
       try {
         await navigator.clipboard.writeText(link);
-        setMsg("Link copied.");
+        setMsg(tr("Link copied."));
       } catch {
-        setMsg("Select the link to copy manually.");
+        setMsg(tr("Select the link to copy manually."));
       }
     } catch {
-      setMsg("Could not create this link. Try a smaller photo.");
+      setMsg(tr("Could not create this link. Try a smaller photo."));
     } finally {
       setBusy(false);
     }
@@ -112,12 +118,17 @@ export function Campaign({
     try {
       candidate = reviewIntent(raw, p, ledger);
     } catch (e) {
-      problem = (e as Error).message;
+      problem = tr((e as Error).message);
     }
   return (
     <>
-      <small>Care plan · {shared ? "Shared snapshot" : "On this device"}</small>
-      <h2>Care for {p.name}</h2>
+      <small>
+        {tr("Care plan ·")}{" "}
+        {shared ? tr("Shared snapshot") : tr("On this device")}
+      </small>
+      <h2>
+        {tr("Care for")} {p.name}
+      </h2>
       <div className="line">
         <img className="portrait" src={p.image} alt={p.name} />
         <div>
@@ -125,15 +136,18 @@ export function Campaign({
           <p>{p.story}</p>
         </div>
       </div>
-      <h3 aria-live="polite">RM {total} still open</h3>
+      <h3 aria-live="polite">
+        RM {total} {tr("still open")}
+      </h3>
       <progress
-        aria-label="Local pledges toward requested amount"
+        aria-label={tr("Local pledges toward requested amount")}
         max={sum(p.gaps) || 1}
         value={sum(p.gaps) - total}
       />
       <p>
-        Unverified amounts. Pledges record intent only. No payment or automatic
-        sync. Verify the rescuer independently.
+        {tr(
+          "Unverified amounts. Pledges record intent only. No payment or automatic sync. Verify the rescuer independently.",
+        )}
       </p>
       <div className="notice" role="status">
         {msg}
@@ -158,21 +172,37 @@ export function Campaign({
                     origin: "local",
                   },
                 ],
-                "RM " + v + " pledged locally for " + categories[i] + ".",
+                "RM " +
+                  v +
+                  " " +
+                  tr("pledged locally for") +
+                  " " +
+                  tr(categories[i]) +
+                  ".",
               );
             }
           }}
         >
           <div className="between">
-            <b>{categories[i]}</b>
-            <span>RM {gap} open</span>
+            <b>{tr(categories[i])}</b>
+            <span>
+              RM {gap} {tr("open")}
+            </span>
           </div>
           <div className="choices">
             {choices.map((n) => (
               <button
                 type="button"
                 key={n}
-                aria-label={"Set " + categories[i] + " to RM " + n}
+                aria-label={
+                  tr("Set") +
+                  " " +
+                  tr(categories[i]) +
+                  " " +
+                  tr("to RM") +
+                  " " +
+                  n
+                }
                 onClick={(e) => {
                   const input = e.currentTarget.form!.elements.namedItem(
                     "amount",
@@ -187,7 +217,7 @@ export function Campaign({
           </div>
           <div className="plan">
             <label>
-              RM for {categories[i]}
+              {tr("RM for")} {tr(categories[i])}
               <input
                 type="number"
                 required
@@ -199,7 +229,7 @@ export function Campaign({
               />
             </label>
             <button className="primary" disabled={busy}>
-              Pledge
+              {tr("Pledge")}
             </button>
           </div>
         </form>
@@ -207,16 +237,16 @@ export function Campaign({
       {!total && (
         <p>
           {sum(p.gaps)
-            ? "All items allocated. Verify settlement separately."
-            : "No budget entered. Edit the profile to add needs."}
+            ? tr("All items allocated. Verify settlement separately.")
+            : tr("No budget entered. Edit the profile to add needs.")}
         </p>
       )}
-      {!!rows.length && <h3>Intent register</h3>}
+      {!!rows.length && <h3>{tr("Intent register")}</h3>}
       {rows.map((e) => (
         <div key={e.ref} className="ruled">
           <div className="between">
             <b>
-              {categories[e.i]} · RM {e.amount}
+              {tr(categories[e.i])} · RM {e.amount}
             </b>
             <button
               className="link"
@@ -224,27 +254,29 @@ export function Campaign({
               onClick={() =>
                 commit(
                   ledger.filter((r) => r !== e),
-                  "Pledge removed locally.",
+                  tr("Pledge removed locally."),
                 )
               }
             >
-              Undo pledge
+              {tr("Undo pledge")}
             </button>
           </div>
           <span>
-            {e.origin === "returned" ? "Returned code" : "Local"} ·{" "}
-            {new Date(e.at).toLocaleDateString()} · {e.statement ?? "pending"}
+            {e.origin === "returned" ? tr("Returned code") : tr("Local")} ·{" "}
+            {new Date(e.at).toLocaleDateString()} ·{" "}
+            {tr(e.statement ?? "pending")}
           </span>
           {shared && (
             <label>
-              Return code
+              {tr("Return code")}
               <input
                 readOnly
                 value={intentCode(e)}
                 onFocus={(ev) => ev.currentTarget.select()}
               />
-              Send this code to the organiser. Undo here cannot recall a sent
-              code.
+              {tr(
+                "Send this code to the organiser. Undo here cannot recall a sent code.",
+              )}
             </label>
           )}
         </div>
@@ -252,31 +284,34 @@ export function Campaign({
       {!shared && !!rows.length && (
         <div className="ruled">
           <b>
-            Statement total · RM{" "}
+            {tr("Statement total · RM")}{" "}
             {sum(
               rows
                 .filter((e) => e.statement === "settled")
                 .map((e) => e.amount),
             )}
           </b>
-          <p>From local files only. No verification by PawPulse or SPCA.</p>
+          <p>
+            {tr("From local files only. No verification by PawPulse or SPCA.")}
+          </p>
           <details>
-            <summary>Reconcile with a shelter statement</summary>
+            <summary>{tr("Reconcile with a shelter statement")}</summary>
             <p>
-              Export references for the shelter. Use only their independently
-              checked records. Import matched rows only, without donor details.
-              Refunds reopen the need.
+              {tr(
+                "Export references for the shelter. Use only their independently checked records. Import matched rows only, without donor details. Refunds reopen the need.",
+              )}
             </p>
-            <button onClick={download}>Export register CSV</button>
+            <button onClick={download}>{tr("Export register CSV")}</button>
             <p>
-              Columns in order — reference, currency, amount, status. Use MYR,
-              exact whole ringgit and settled or refunded.
+              {tr(
+                "Columns in order — reference, currency, amount, status. Use MYR, exact whole ringgit and settled or refunded.",
+              )}
             </p>
             <label className="pick">
-              Import statement CSV
+              {tr("Import statement CSV")}
               <input
                 type="file"
-                aria-label="Import statement CSV"
+                aria-label={tr("Import statement CSV")}
                 accept=".csv"
                 disabled={busy}
                 onChange={(e) => {
@@ -296,11 +331,12 @@ export function Campaign({
             disabled={busy || total === 0}
             onClick={copy}
           >
-            <Clipboard size={17} /> Copy campaign link
+            <Clipboard size={17} /> {tr("Copy campaign link")}
           </button>
           <p>
-            Shares the name, area, public story, thumbnail and open needs in an
-            editable link. Get permission first. Long links may be truncated.
+            {tr(
+              "Shares the name, area, public story, thumbnail and open needs in an editable link. Get permission first. Long links may be truncated.",
+            )}
           </p>
           {url && (
             <>
@@ -313,14 +349,15 @@ export function Campaign({
                   )
                 }
               >
-                Download campaign file
+                {tr("Download campaign file")}
               </button>
               <p>
-                For long links, send the file instead. The recipient can choose
-                Open campaign file in PawPulse.
+                {tr(
+                  "For long links, send the file instead. The recipient can choose Open campaign file in PawPulse.",
+                )}
               </p>
               <input
-                aria-label="Campaign URL"
+                aria-label={tr("Campaign URL")}
                 value={url}
                 readOnly
                 onFocus={(e) => e.target.select()}
@@ -328,7 +365,7 @@ export function Campaign({
             </>
           )}
           <label>
-            Review a return code
+            {tr("Review a return code")}
             <input
               value={raw}
               maxLength={110}
@@ -339,11 +376,14 @@ export function Campaign({
           <p aria-live="polite">
             {problem ||
               (candidate
-                ? categories[candidate.i] +
+                ? tr(categories[candidate.i]) +
                   " · RM " +
                   candidate.amount +
-                  " · unverified intent"
-                : "Check the sender before accepting. A code is not a receipt.")}
+                  " " +
+                  tr("· unverified intent")
+                : tr(
+                    "Check the sender before accepting. A code is not a receipt.",
+                  ))}
           </p>
           {candidate && (
             <button
@@ -351,16 +391,17 @@ export function Campaign({
               onClick={() => {
                 if (
                   candidate &&
-                  commit([...ledger, candidate], "Intent recorded locally.")
+                  commit([...ledger, candidate], tr("Intent recorded locally."))
                 )
                   setRaw("");
               }}
             >
-              Accept intent
+              {tr("Accept intent")}
             </button>
           )}
         </>
       )}
+      {!shared && sum(p.gaps) > 0 && <SharePoster p={p} gaps={gaps} />}
       <CommunityFund />
     </>
   );

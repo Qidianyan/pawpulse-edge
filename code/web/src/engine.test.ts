@@ -201,3 +201,35 @@ test("Partial records retain the six-field score, including legacy records", () 
     } as typeof details),
   ).toEqual(wait(details));
 });
+import { visual, photoGuide } from "./vision";
+test("Context falls back on missing fields and ignores images and treatment", () => {
+  const base = { ...emptyPet, age: 30, fur: 1, broad: 1, second: 1 };
+  const full = { ...base, area: 3, primary: 2, other: 0, coat: 5 };
+  const s = wait(full);
+  expect(s.local).toBe(true);
+  expect(s.p).toBeCloseTo(
+    1 / (1 + Math.exp(-s.terms.reduce((a, b) => a + b, s.base))),
+    13,
+  );
+  for (const key of ["area", "primary", "other", "coat"])
+    expect(wait({ ...full, [key]: undefined })).toEqual(wait(base));
+  const changed = {
+    ...full,
+    story: "adopted",
+    fee: 500,
+    vax: true,
+    worm: true,
+    image: "different",
+  };
+  expect(wait(changed)).toEqual(s);
+});
+test("Coach measures pixels independent of triage", () => {
+  for (const value of [0, 127, 255]) {
+    const x = visual(new Uint8ClampedArray(64 * 64 * 4).fill(value), 1);
+    expect(x.length).toBe(42);
+    expect(x[0]).toBeCloseTo(value / 255);
+    expect(x[2]).toBeCloseTo(0);
+    expect(Number.isFinite(photoGuide(x).score)).toBe(true);
+  }
+  expect(() => visual(new Uint8ClampedArray(1), 1)).toThrow();
+});

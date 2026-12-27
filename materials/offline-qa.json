@@ -1,0 +1,159 @@
+{
+  "chromium": "158.0.8127.18",
+  "subpath": "/pawpulse-edge/",
+  "sw_sha256": "be9093e086289fe186ccbea97ec903e8f6fdd724092cb146967516969ac53ba7",
+  "runs": [
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "installability_errors": [],
+      "online_assets": {
+        "NOTICE.txt": 200,
+        "assets/dm-sans-latin-wght-normal-Xz1IZZA0.woff2": 200,
+        "assets/fraunces-latin-wght-normal-rT_7SC_4.woff2": 200,
+        "assets/index-CsP8r5tk.js": 200,
+        "assets/index-ydqM_cs8.css": 200,
+        "index.html": 200,
+        "kopi.webp": 200,
+        "manifest.webmanifest": 200,
+        "paw192.png": 200,
+        "paw512.png": 200,
+        "sw.js": 200
+      },
+      "offline_reloads": 2,
+      "offline_browser_sw_update_attempts": 1,
+      "offline_origin_assets_served": 0,
+      "cache": {
+        "/pawpulse-edge/assets/dm-sans-latin-wght-normal-Xz1IZZA0.woff2": 200,
+        "/pawpulse-edge/assets/fraunces-latin-wght-normal-rT_7SC_4.woff2": 200,
+        "/pawpulse-edge/assets/index-CsP8r5tk.js": 200,
+        "/pawpulse-edge/assets/index-ydqM_cs8.css": 200,
+        "/pawpulse-edge/index.html": 200,
+        "/pawpulse-edge/kopi.webp": 200,
+        "/pawpulse-edge/manifest.webmanifest": 200,
+        "/pawpulse-edge/paw192.png": 200,
+        "/pawpulse-edge/paw512.png": 200
+      },
+      "kopi": [
+        [
+          "/pawpulse-edge/kopi.webp",
+          1100
+        ],
+        [
+          "/pawpulse-edge/kopi.webp",
+          1100
+        ]
+      ],
+      "score": "60%",
+      "photo_score": 42.36,
+      "pledge_RM": [
+        75,
+        70,
+        75
+      ],
+      "poster_sizes": [
+        [
+          1080,
+          1350
+        ],
+        [
+          1080,
+          1920
+        ],
+        [
+          2160,
+          3056
+        ]
+      ],
+      "axe": {
+        "home-ms": [],
+        "intake-ms": [],
+        "studio-ms": [],
+        "pledge-ms": [],
+        "challenge-ms": [],
+        "pass-ms": []
+      },
+      "errors": [],
+      "http_errors": 0,
+      "overflow": 0
+    },
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "installability_errors": [],
+      "online_assets": {
+        "NOTICE.txt": 200,
+        "assets/dm-sans-latin-wght-normal-Xz1IZZA0.woff2": 200,
+        "assets/fraunces-latin-wght-normal-rT_7SC_4.woff2": 200,
+        "assets/index-CsP8r5tk.js": 200,
+        "assets/index-ydqM_cs8.css": 200,
+        "index.html": 200,
+        "kopi.webp": 200,
+        "manifest.webmanifest": 200,
+        "paw192.png": 200,
+        "paw512.png": 200,
+        "sw.js": 200
+      },
+      "offline_reloads": 2,
+      "offline_browser_sw_update_attempts": 1,
+      "offline_origin_assets_served": 0,
+      "cache": {
+        "/pawpulse-edge/assets/dm-sans-latin-wght-normal-Xz1IZZA0.woff2": 200,
+        "/pawpulse-edge/assets/fraunces-latin-wght-normal-rT_7SC_4.woff2": 200,
+        "/pawpulse-edge/assets/index-CsP8r5tk.js": 200,
+        "/pawpulse-edge/assets/index-ydqM_cs8.css": 200,
+        "/pawpulse-edge/index.html": 200,
+        "/pawpulse-edge/kopi.webp": 200,
+        "/pawpulse-edge/manifest.webmanifest": 200,
+        "/pawpulse-edge/paw192.png": 200,
+        "/pawpulse-edge/paw512.png": 200
+      },
+      "kopi": [
+        [
+          "/pawpulse-edge/kopi.webp",
+          1100
+        ],
+        [
+          "/pawpulse-edge/kopi.webp",
+          1100
+        ]
+      ],
+      "score": "60%",
+      "photo_score": 42.36,
+      "pledge_RM": [
+        75,
+        70,
+        75
+      ],
+      "poster_sizes": [
+        [
+          1080,
+          1350
+        ],
+        [
+          1080,
+          1920
+        ],
+        [
+          2160,
+          3056
+        ]
+      ],
+      "axe": {
+        "home-ms": [],
+        "intake-ms": [],
+        "studio-ms": [],
+        "pledge-ms": [],
+        "challenge-ms": [],
+        "pass-ms": []
+      },
+      "errors": [],
+      "http_errors": 0,
+      "overflow": 0
+    }
+  ]
+}

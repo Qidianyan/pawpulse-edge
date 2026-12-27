@@ -20,6 +20,10 @@ export type Pet = {
   fee: number;
   size: number;
   quantity: number;
+  area?: number;
+  primary?: number;
+  other?: number;
+  coat?: number;
   fur?: number;
   broad?: number;
   second?: number;
@@ -65,7 +69,19 @@ export function photoScore(flags: number[]) {
 }
 export function wait(
   p: Pick<Pet, "age" | "cat" | "sex" | "health" | "size"> &
-    Partial<Pick<Pet, "quantity" | "fur" | "broad" | "second">>,
+    Partial<
+      Pick<
+        Pet,
+        | "quantity"
+        | "fur"
+        | "broad"
+        | "second"
+        | "area"
+        | "primary"
+        | "other"
+        | "coat"
+      >
+    >,
 ) {
   const age = Math.log1p(p.age),
     dog = +!p.cat;
@@ -117,6 +133,63 @@ export function wait(
       dog * k,
     );
   }
+  const local =
+    full &&
+    Number.isInteger(p.area) &&
+    p.area! >= 1 &&
+    p.area! <= 9 &&
+    Number.isInteger(p.primary) &&
+    p.primary! >= 0 &&
+    p.primary! <= 12 &&
+    (p.second === 0 ||
+      (Number.isInteger(p.other) && p.other! >= 0 && p.other! <= 2)) &&
+    Number.isInteger(p.coat) &&
+    p.coat! >= 1 &&
+    p.coat! <= 127;
+  if (local) {
+    const a = p.age,
+      u = [0, 1, 2, 3, 4, 5, 6]
+        .map((i) => +(a === i))
+        .concat([24, 36, 60, 84].map((i) => +(a >= i)));
+    const traits = x.slice(5, 10);
+    x.push(
+      ...u,
+      ...u.map((t) => t * dog),
+      ...traits.map((t) => t * dog),
+      ...traits.map((t) => (t * age) / 3),
+      ...traits.map((t) => t * x[11]),
+      +(a === 0) * x[11],
+      +(a === 1) * x[11],
+      ...Array.from({ length: 9 }, (_, i) => +(p.area === i + 1)),
+      +(p.primary === 1),
+      ...Array.from({ length: 11 }, (_, i) => 0.6 * +(p.primary === i + 2)),
+      0.7 * +(p.second === 1 && p.other === 1),
+      0.7 * +(p.second === 1 && p.other === 2),
+      ...[2, 3, 4].map((n) => 0.65 * +(p.quantity === n)),
+      ...Array.from({ length: 7 }, (_, i) => 0.65 * ((p.coat! >> i) & 1)),
+    );
+    const m = pack.local;
+    if (x.length !== m.q.length) throw Error("Invalid local schema");
+    const contributions = m.blocks.slice(1).map((end, k) => {
+      let v = 0;
+      for (let j = m.blocks[k]; j < end; j++)
+        v += (x[j] - m.center[j]) * m.q[j] * m.scales[k];
+      return v;
+    });
+    let z = m.bias + sum(contributions);
+    const c = m.cal[0] + m.cal[1] * z + m.cal[2] * Math.max(0, z);
+    contributions.push(c);
+    z += c;
+    if (!Number.isFinite(z)) throw Error("Invalid features");
+    return {
+      p: 1 / (1 + Math.exp(-z)),
+      base: m.bias,
+      terms: contributions,
+      local: true,
+      full,
+      source: pack.source,
+    };
+  }
   const model = full ? pack : pack.basic;
   const q = full ? coefficients : basicQ;
   if (x.length !== q.length) throw Error("Invalid schema");
@@ -136,6 +209,7 @@ export function wait(
     terms: x,
     base: model.bias,
     source: pack.source,
+    local: false,
     full,
   };
 }

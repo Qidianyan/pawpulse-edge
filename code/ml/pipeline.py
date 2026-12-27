@@ -12,6 +12,7 @@ for var in (
     os.environ[var] = "1"
 
 import hashlib
+import itertools
 import json
 from pathlib import Path
 
@@ -149,6 +150,7 @@ def load(root=None):
     d = pd.read_csv(files["adoption"], dtype={"PetID": str, "RescuerID": str})
     p = pd.read_csv(files["photo"], dtype={"Id": str})
     validate(d, p)
+    p.attrs["images"] = str(files["photo"].parent / "train")
     audit = {
         "hashes": {
             k: hashlib.sha256(v.read_bytes()).hexdigest() for k, v in files.items()
@@ -374,7 +376,18 @@ def paired(y, old, new, groups):
             auc = (pos @ (np.cumsum(neg) - neg / 2)) / (pos.sum() * neg.sum())
             brier = np.average((y - p) ** 2, weights=w)
             error = np.abs(np.bincount(bucket, weights=w * (y - p))).sum() / w.sum()
-            return np.array([auc, brier, error])
+            ll = np.average(-y * np.log(p) - (1 - y) * np.log1p(-p), weights=w)
+            # Weighted linear 80th percentile, inclusive of ties.
+            mass = np.cumsum(pos + neg)
+            rank = (mass[-1] - 1) * 0.8
+            lo, hi = np.searchsorted(
+                mass, [np.floor(rank), np.ceil(rank)], side="right"
+            )
+            cut = hi if hi > lo and rank > np.floor(rank) else lo
+            hit = pos[cut:].sum()
+            return np.array(
+                [auc, brier, error, ll, hit / (hit + neg[cut:].sum()), hit / pos.sum()]
+            )
 
         return measure
 
@@ -392,7 +405,9 @@ def paired(y, old, new, groups):
             "delta": float(delta[i]),
             "ci95": np.quantile(np.array(draws)[:, i], [0.025, 0.975]).tolist(),
         }
-        for i, key in enumerate(["auc", "brier", "ece"])
+        for i, key in enumerate(
+            ["auc", "brier", "ece", "logloss", "precision", "recall"]
+        )
     }
 
 
@@ -412,6 +427,186 @@ def stats(y, p):
             auc=float(roc_auc_score(y, p)), ap=float(average_precision_score(y, p))
         )
     return result
+
+
+# Optional context. Use only the intake region and a coarse physical grouping.
+# Unknown region disables this path. Unspecified primary breed routes to R4.
+AREAS = [
+    [41326],
+    [41401],
+    [41327],
+    [41336],
+    [41330],
+    [41332, 41324],
+    [41325, 41380],
+    [41367, 41335, 41361],
+    [41415, 41345, 41342],
+]
+
+
+def context_inputs(d):
+    region = np.select([d.State.isin(ids) for ids in AREAS], np.arange(1, 10), 0)
+    assert region.min() > 0
+    primary = np.select(
+        [
+            d.Breed1.isin(s)
+            for s in [
+                [299, 254, 306, 303],
+                [266],
+                [265],
+                [264],
+                [141, 109],
+                [205, 179],
+                [218, 128],
+                [103, 189, 78],
+                [285],
+                [292],
+                [243, 283],
+                [247],
+            ]
+        ],
+        np.arange(1, 13),
+        0,
+    )
+    secondary = np.select([d.Breed2.eq(307), d.Breed2.isin([266, 265, 264])], [1, 2], 0)
+    colours = np.column_stack(
+        [d[["Color1", "Color2", "Color3"]].eq(i).any(axis=1) for i in range(1, 8)]
+    ).astype(int)
+    return region, primary, secondary, colours @ 2 ** np.arange(7)
+
+
+def local_design(d):
+    x = extended(d)
+    area, primary, secondary, mask = context_inputs(d)
+    a = d.Age.to_numpy()[:, None]
+    dog = x[:, 1:2]
+    u = np.hstack([a == i for i in range(7)] + [a >= 24, a >= 36, a >= 60, a >= 84])
+    traits = x[:, 5:10]
+    return np.column_stack(
+        [
+            x,
+            u,
+            u * dog,
+            traits * dog,
+            traits * x[:, :1] / 3,
+            traits * x[:, 11:12],
+            (a == 0) * x[:, 11:12],
+            (a == 1) * x[:, 11:12],
+            np.eye(9)[area - 1],
+            primary == 1,
+            np.eye(13)[primary, 2:] * 0.6,
+            np.eye(3)[secondary, 1:] * 0.7,
+            np.column_stack([d.Quantity == i for i in [2, 3, 4]]) * 0.65,
+            ((mask[:, None] >> np.arange(7)) & 1) * 0.65,
+        ]
+    )
+
+
+def local_fit(x, y):
+    # Penalised Newton iterations with an unpenalised intercept.
+    design = np.column_stack([np.ones(len(x)), x])
+    prior = np.diag([0] + [4] * x.shape[1])
+    beta = np.zeros(design.shape[1])
+    for _ in range(20):
+        p = 1 / (1 + np.exp(-design @ beta))
+        step = np.linalg.solve(
+            (design.T * (p * (1 - p))) @ design + prior,
+            design.T @ (p - y) + prior @ beta,
+        )
+        beta -= step
+        if abs(step).max() < 1e-8:
+            break
+    else:
+        raise ValueError("Newton convergence")
+    # Per-block scales preserve small effects in the added terms.
+    center = x.mean(0).round(6)
+    blocks = [0, 11, 19, 31, 42, 53, 58, 63, 70, 79, 80, 91, 93, 96, 103]
+    q = []
+    scales = []
+    for i, j in itertools.pairwise(blocks):
+        w = beta[1 + i : 1 + j]
+        s = max(float(abs(w).max()), 1e-10) / 127
+        q.extend(np.rint(w / s).astype(int).tolist())
+        scales.append(s)
+    return {
+        "center": center.tolist(),
+        "q": q,
+        "blocks": blocks,
+        "scales": scales,
+        "bias": float(beta[0] + center @ beta[1:]),
+    }
+
+
+def local_raw(m, x):
+    w = np.repeat(m["scales"], np.diff(m["blocks"])) * m["q"]
+    return (x - m["center"]) @ w + m["bias"]
+
+
+def local_prob(m, x):
+    return 1 / (1 + np.exp(-calibrate(local_raw(m, x), m["cal"])))
+
+
+def local_learn(d, x, y):
+    z = np.full(len(y), np.nan)
+    for tr, va, _ in folds_for(d):
+        z[va] = local_raw(local_fit(x[tr], y[tr]), x[va])
+    assert np.isfinite(z).all()
+    m = local_fit(x, y)
+    m["cal"] = correction(z, y).tolist()
+    return m
+
+
+def yield_stats(y, p):
+    mask = p >= np.quantile(p, 0.8)
+    return {
+        "n": int(mask.sum()),
+        "hits": int(y[mask].sum()),
+        "precision": float(y[mask].mean()),
+        "recall": float(y[mask].sum() / y.sum()),
+    }
+
+
+def local_cv(d, old, basic):
+    x = local_design(d)
+    y = d.AdoptionSpeed.eq(4).to_numpy(int)
+    g = pd.factorize(d.RescuerID)[0]
+    p, control, uncal = np.full((3, len(d)), np.nan)
+    rng = np.random.default_rng(SEED + 5)
+    checks = []
+    for tr, va, n in folds_for(d):
+        model = local_learn(d.iloc[tr], x[tr], y[tr])
+        p[va] = local_prob(model, x[va])
+        uncal[va] = 1 / (1 + np.exp(-local_raw(model, x[va])))
+        null = local_learn(d.iloc[tr], x[tr], rng.permutation(y[tr]))
+        control[va] = local_prob(null, x[va])
+        checks.append(
+            dict(purged=n, overlap=0, cal=model["cal"], **stats(y[va], p[va]))
+        )
+    assert np.isfinite([p, control, uncal]).all()
+    route = rng.integers(0, 3, g.max() + 1)[g]
+    masks = {
+        "senior": d.Age >= 84,
+        "high": p >= 0.6,
+        "R4_high": old >= 0.6,
+        "cat": d.Type == 2,
+        "dog": d.Type == 1,
+    }
+    masks.update({"area_" + str(i): context_inputs(d)[0] == i for i in range(1, 10)})
+    return {
+        "folds": checks,
+        "model": stats(y, p),
+        "uncalibrated": stats(y, uncal),
+        "shuffle": stats(y, control),
+        "paired_vs_R4": paired(y, old, p, g),
+        "top": yield_stats(y, p),
+        "top_R4": yield_stats(y, old),
+        "mixed": stats(y, np.choose(route, [basic, old, p])),
+        "bins": calibration(y, p),
+        "slices": {
+            k: {"local": stats(y[m], p[m]), "R4": stats(y[m], old[m])}
+            for k, m in masks.items()
+        },
+    }
 
 
 def evaluate(d):
@@ -493,7 +688,12 @@ def evaluate(d):
     }
     return {
         "rows": len(y),
-        "paired_vs_six": paired(y, pred["six_field"], p, groups),
+        "local": local_cv(d, p, pred["six_field"]),
+        "paired_vs_six": {
+            k: v
+            for k, v in paired(y, pred["six_field"], p, groups).items()
+            if k in ("auc", "brier", "ece")
+        },
         "six_field_bins": calibration(y, pred["six_field"]),
         "six_field_slices": {
             k: stats(y[mask], pred["six_field"][mask])
@@ -639,12 +839,191 @@ def sandbox(d):
     }, {"q25": q[0], "median": q[1], "q75": q[2]}
 
 
+def visual(rgb, aspect):
+    # 64-square whole frame. Dimensions normalised, no metadata or text.
+    red, green, blue = rgb.astype(float).transpose(2, 0, 1) / 255
+    l = 0.299 * red + 0.587 * green + 0.114 * blue
+    sat = (rgb.max(2) - rgb.min(2)) / 255
+    warm = red - blue
+    g = green - (red + blue) * 0.5
+    a = l[1:-1, 1:-1]
+    dx = np.abs(l[1:-1, 2:] - a)
+    dy = np.abs(l[2:, 1:-1] - a)
+    lap = np.abs(l[1:-1, :-2] + l[1:-1, 2:] + l[:-2, 1:-1] + l[2:, 1:-1] - 4 * a)
+    mid = lap[15:47, 15:47]
+    edge = lap.mean()
+    tile = l.reshape(8, 8, 8, 8).transpose(0, 2, 1, 3)
+    local = tile.std((2, 3))
+    center = l[16:48, 16:48]
+    # Edge concentration is a framing proxy, not object detection.
+    return np.array(
+        [
+            l.mean(),
+            l.std(),
+            edge,
+            mid.mean() / (0.001 + edge),
+            warm.mean(),
+            np.log(aspect),
+            sat.mean(),
+            sat.std(),
+            warm.std(),
+            g.mean(),
+            g.std(),
+            (l < 0.1).mean(),
+            (l > 0.9).mean(),
+            (l < 0.035).mean(),
+            (l > 0.965).mean(),
+            dx.mean(),
+            dy.mean(),
+            lap.std(),
+            (lap > 0.2).mean(),
+            (lap < 0.01).mean(),
+            center.mean() - l.mean(),
+            center.std(),
+            abs(center.mean() - l.mean()),
+            local.mean(),
+            local.std(),
+            (local < 0.025).mean(),
+            tile.mean((2, 3)).std(),
+            abs(np.log(aspect)),
+            abs(l.mean() - 0.5),
+            float(abs(np.log(aspect)) < 0.02),
+            abs(l[:32].mean() - l[32:].mean()),
+            abs(l[:, :32].mean() - l[:, 32:].mean()),
+            (abs(l - np.fliplr(l))).mean(),
+            (abs(l - np.flipud(l))).mean(),
+            sat[16:48, 16:48].mean() - sat.mean(),
+            (sat < 0.05).mean(),
+            (lap > 0.4).mean(),
+            mid.std(),
+            np.sqrt(np.mean(lap**2)),
+            (l > 0.65).mean(),
+            (l < 0.35).mean(),
+            abs(aspect - 0.8) / (1 + aspect),
+        ]
+    )
+
+
+def visual_data(p):
+    import io
+
+    from PIL import Image, ImageOps
+
+    root = Path(p.attrs["images"])
+    xs = []
+    hashes = []
+    digest = hashlib.sha256()
+    for key in p.Id:
+        data = (root / (key + ".jpg")).read_bytes()
+        digest.update(hashlib.sha256(data).digest())
+        with Image.open(io.BytesIO(data)) as file:
+            file.draft("RGB", (96, 96))
+            im = ImageOps.exif_transpose(file).convert("RGB")
+            rgb = np.asarray(im.resize((64, 64), Image.Resampling.BOX))
+            xs.append(visual(rgb, im.width / im.height))
+            tiny = np.asarray(im.convert("L").resize((9, 8), Image.Resampling.BILINEAR))
+            hashes.append(
+                int.from_bytes(np.packbits(tiny[:, 1:] > tiny[:, :-1]).tobytes(), "big")
+            )
+    return np.array(xs), np.array(hashes, dtype=np.uint64), digest.hexdigest()
+
+
+def visual_groups(h):
+    # Connected components over dHash distances up to 5. Exhaustive comparisons.
+    parent = list(range(len(h)))
+
+    def root(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    count = np.array([i.bit_count() for i in range(256)], np.uint8)
+    for i in range(1, len(h)):
+        diff = h[:i] ^ h[i]
+        bits = (
+            np.bitwise_count(diff)
+            if hasattr(np, "bitwise_count")
+            else count[diff.view(np.uint8).reshape(-1, 8)].sum(1)
+        )
+        for j in np.flatnonzero(bits <= 5):
+            parent[root(i)] = root(int(j))
+    return np.unique([root(i) for i in range(len(h))], return_inverse=True)[1]
+
+
+def photo_fit(x, y):
+    mu = x.mean(0)
+    sd = np.maximum(0.001, x.std(0))
+    z = np.clip((x - mu) / sd, -4, 4)
+    design = np.column_stack([z, z * z])
+    lr = Ridge(alpha=1800).fit(design, y)
+    scale = float(np.max(abs(lr.coef_)) / 127)
+    return {
+        "mu": mu.round(8).tolist(),
+        "sd": sd.round(8).tolist(),
+        "scale": scale,
+        "bias": float(lr.intercept_),
+        "q": np.rint(lr.coef_ / scale).astype(int).tolist(),
+    }
+
+
+def visual_predict(m, x):
+    z = np.clip((x - m["mu"]) / m["sd"], -4, 4)
+    return np.clip(
+        m["bias"] + np.column_stack([z, z * z]) @ m["q"] * m["scale"], 1, 100
+    )
+
+
+def coach_cv(p, data):
+    x, h, digest = data
+    assert len(x) == len(p) == 9912 and np.isfinite(x).all()
+    g = visual_groups(h)
+    y = p.Pawpularity.to_numpy(float)
+    pred, base, shuf = np.full((3, len(y)), np.nan)
+    rng = np.random.default_rng(SEED)
+    folds = []
+    for tr, va in GroupKFold(5).split(x, groups=g):
+        assert not set(g[va]) & set(g[tr])
+        pred[va] = visual_predict(photo_fit(x[tr], y[tr]), x[va])
+        base[va] = y[tr].mean()
+        shuf[va] = visual_predict(photo_fit(x[tr], rng.permutation(y[tr])), x[va])
+        folds.append(
+            dict(
+                n=len(va),
+                overlap=0,
+                mean=regression(y[va], base[va])["rmse"],
+                **regression(y[va], pred[va]),
+            )
+        )
+    n = np.bincount(g)
+    sums = np.column_stack(
+        [np.bincount(g, weights=(y - a) ** 2) for a in (base, pred, shuf)]
+    )
+    draws = []
+    for _ in range(2000):
+        take = rng.integers(len(n), size=len(n))
+        rmse = np.sqrt(sums[take].sum(0) / n[take].sum())
+        draws.append(rmse[1:] - rmse[0])
+    return photo_fit(x, y), {
+        "rows": len(y),
+        "groups": len(n),
+        "max_group": int(n.max()),
+        "image_digest": digest,
+        "mean": regression(y, base),
+        "model": regression(y, pred),
+        "shuffle": regression(y, shuf),
+        "folds": folds,
+        "delta_rmse_ci95": np.quantile(draws, [0.025, 0.975], axis=0).T.tolist(),
+    }
+
+
 def train(d, photos, audit):
     with threadpool_limits(limits=1):
         report = evaluate(d)
         x = extended(d)
         y = d.AdoptionSpeed.eq(4).to_numpy(int)
         m, _, _ = learn(d, x, y)
+        m["local"] = local_learn(d, local_design(d), y)
         m["features"] = FEATURES
         m["basic"] = quantize(fit(x[:, :11], y), x[:, :11])
         m["source"] = "PetFinder Adoption Prediction"
@@ -653,6 +1032,7 @@ def train(d, photos, audit):
         m["photo"], report["photo"] = photo_analysis(photos)
         report["sandbox"], m["story"] = sandbox(d)
 
+        m["coach"], report["coach"] = coach_cv(photos, visual_data(photos))
         # Boundary probes only. No private training rows.
         probes = []
         for age in [0, 1, 2, 3, 5, 6, 7, 11, 12, 13, 30, 84, 255, 360]:

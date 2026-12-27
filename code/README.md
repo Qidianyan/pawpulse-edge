@@ -2,6 +2,16 @@
 
 A local-first rescue workspace. Add a listing and a budget. The browser ranks open plans, builds a card, records pledges, reviews return codes and reconciles a minimal MYR statement. Other tools cover photo challenges, printable adoption posters and local care dates. No accounts, hosted inference, embedded payment credentials or preloaded fundraising cases.
 
+## Round 5 candidate
+
+The local ZIP and executed notebook describe the new build. The existing hosted entry and the earlier narrated walkthrough show the prior release until the team updates them. Keep that distinction in any comparison.
+
+**Offline use.** Serve the contents of dist at an HTTPS directory URL ending with a slash. Open it once online. Wait for Offline ready, then use the browser install or home screen option where supported. Return to that same URL. The service worker caches only the public app shell under its own scope. Existing tabs keep their previous version until closed. Clearing site storage removes profiles and offline files. Saved data and campaign links are unencrypted. Avoid shared devices. Opening index.html directly from disk cannot install the worker.
+
+**Field guide.** Use the header to switch between English and Bahasa Melayu. Enter three optional traits for the prior model. For the new model, additionally select the intake region, a primary category, the second category if applicable and up to three confirmed colours. Unknown fields keep the simpler estimate. Do not guess or infer breed from an upload. The region comes from a selector, never from free text or device location. Historical access differences can bias rankings. Compare within one service area. Never determine eligibility or funding amounts from risk.
+
+**Sharing.** Open a fundraising card. At the bottom, optionally name the verified shelter and select WhatsApp, Instagram Story or Print. Each button creates a PNG locally. The user chooses where to send it. Check the balance and permission before sharing. The card shows unmet amounts and goals, counts local pledges and explains how to verify the shelter’s own channel. No payment address is embedded. Poster suggestions cap each amount at the largest remaining single item. Old copies do not refresh.
+
 ## Run the application
 
 From the delivery root with Node 24 and npm, run the following commands. Use HTTPS or loopback for browser APIs. The existing static ZIP also works from an HTTP server with its index at the root.
@@ -28,13 +38,13 @@ python -m playwright install chromium webkit
 python code/ml/train.py
 python code/ml/stress.py
 (cd code/web && npm ci && npm test && npm run build)
-(cd code/web && python corpus_check.py && python journey.py && python webkit_check.py && python interaction.py && python benchmark.py)
+(cd code/web && python corpus_check.py && python offline.py && python journey.py && python webkit_check.py && python interaction.py && python benchmark.py)
 python code/ml/notebook.py
 python code/ml/verify.py
 python -m pytest -q code/ml
 ```
 
-The browser scripts run sequentially against an ephemeral loopback server. Each closes its own browser and server. No preview server is needed. Optional video regeneration uses FFmpeg with libass and x264 via `(cd code/web && python walkthrough.py)`. It captures the real application, including practice inputs, and edits the timing. Rendering, timings, test UUIDs and calendar dates can vary. Recheck subtitle claims if the data, compressed sizes or prices change.
+The browser scripts run sequentially against an ephemeral loopback server. Each closes its own browser and server. No preview server is needed. The original silent video generator overwrites the narrated file. Use a disposable copy. It uses FFmpeg with libass and x264 via `(cd code/web && python walkthrough.py)`. It captures the real application, including practice inputs, and edits the timing. Rendering, timings, test UUIDs and calendar dates can vary. Recheck subtitle claims if the data, compressed sizes or prices change.
 
 ## Data and modelling
 
@@ -49,6 +59,7 @@ data/official_kaggle/
     ColorLabels.csv
   petfinder-pawpularity-score/
     train.csv
+    train/*.jpg  (all 9,912 training images)
 ```
 
 The CLI accepts --root or PAWPULSE_ROOT for an external input directory. The self-contained notebook can discover the same folder layout below /kaggle/input/petfinder-ai-fur-good/ or /kaggle/input/. It does no downloading. The builder compares all three exports byte for byte in one Python environment. No unlabelled test input is used for modelling. Review metrics.json for provenance and [Validation](../materials/Validation.md) for the split and limitations.
@@ -74,7 +85,7 @@ Original software is under the MIT license in LICENSE. Original prose is offered
 From the delivery root, run `python code/package_release.py` after all validation. It builds and reads back the two ZIPs, then refreshes materials/SHA256SUMS. The public source ZIP intentionally omits internal round notes and the release runbook. To check an existing archive against its inputs, pass the ZIP path as an argument. Run `shasum -a 256 -c materials/SHA256SUMS` from the same root.
 
 
-## R2 release
+## Release tools
 
 For a prebuilt release place the contents of the companion static ZIP under code/web/dist with index.html directly inside it. The release helper can then run without the private CSVs or a new build. Use Python 3.11+ from the root. A local rebuild must match the verified benchmark manifest. Re-run all evidence steps if inputs or bundles change.
 

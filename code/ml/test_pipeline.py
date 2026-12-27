@@ -108,7 +108,7 @@ def test_sandbox(result):
 
 
 def test_export(data, result, tmp_path):
-    assert export(tmp_path, *result) < 1536
+    assert export(tmp_path, *result) < 6144
     app = json.loads((WEB / "weights.json").read_bytes())
     d, p, _ = data
     m = result[0]
@@ -237,3 +237,54 @@ def test_fallback(data, result):
     assert r["models"]["six_field"]["brier"] == pytest.approx(0.18844, abs=0.00001)
     assert r["models"]["six_field"]["auc"] == pytest.approx(0.66515, abs=0.00001)
     assert np.isfinite(infer(m["basic"], features(data[0]))).all()
+
+
+def test_context(data, result):
+    from pipeline import local_design, local_prob
+
+    d = data[0]
+    w, r, _ = result
+    X = local_design(d)
+    np.testing.assert_equal(
+        X,
+        local_design(
+            d[
+                [
+                    "Age",
+                    "Type",
+                    "Gender",
+                    "MaturitySize",
+                    "Health",
+                    "Quantity",
+                    "Breed1",
+                    "Breed2",
+                    "FurLength",
+                    "State",
+                    "Color1",
+                    "Color2",
+                    "Color3",
+                ]
+            ]
+        ),
+    )
+    assert X.shape == (14993, 103)
+    assert np.isfinite(local_prob(w["local"], X)).all()
+    cv = r["local"]
+    assert abs(cv["shuffle"]["auc"] - 0.5) < 0.05
+    assert cv["paired_vs_R4"]["auc"]["ci95"][0] > 0
+    assert cv["paired_vs_R4"]["brier"]["ci95"][1] < 0
+    assert cv["paired_vs_R4"]["logloss"]["ci95"][1] < 0
+    assert cv["slices"]["senior"]["local"]["n"] == 243
+    assert cv["top"]["hits"] > cv["top_R4"]["hits"]
+
+
+def test_coach(result):
+    from pipeline import visual_groups
+
+    h = np.array([0, 31, 1023, 2**64 - 1], dtype=np.uint64)
+    g = visual_groups(h)
+    assert g[0] == g[1] == g[2] and g[2] != g[3]
+    r = result[1]["coach"]
+    assert len(r["folds"]) == 5 and sum(f["n"] for f in r["folds"]) == 9912
+    assert all(f["overlap"] == 0 for f in r["folds"])
+    assert r["model"]["rmse"] < r["mean"]["rmse"]

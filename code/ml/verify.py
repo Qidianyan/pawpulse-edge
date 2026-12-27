@@ -34,13 +34,21 @@ def verify(path):
         len(m["cal"]) == 3 and 1 + m["cal"][1] > 0 and 1 + sum(m["cal"][1:]) > 0,
         "calibration",
     )
-    require(path.stat().st_size < 1536, "size")
+    require(path.stat().st_size < 6144, "size")
     require(
         all(
             type(q) == int and abs(q) <= 127
             for q in m["q"] + m["photo"]["q"] + m["basic"]["q"]
         ),
         "quantization",
+    )
+    require(
+        len(m["local"]["q"]) == len(m["local"]["center"]) == 103
+        and len(m["coach"]["q"]) == 84
+        and all(
+            type(q) == int and abs(q) <= 127 for q in m["local"]["q"] + m["coach"]["q"]
+        ),
+        "context and photo models",
     )
     probes = read(src / "parity.json")
     require(len(probes) == 28, "probe count")
@@ -162,6 +170,63 @@ def verify(path):
         and corpus["offline"]
         and max(corpus["six_max_abs"], corpus["extended_max_abs"]) < 1e-12,
         "corpus parity",
+    )
+    require(
+        corpus["local_max_abs"] <= 1e-12
+        and corpus["weights_sha256"] == digest(path)
+        and corpus["photo_rgb_max_abs"] < 1e-10,
+        "R5 parity",
+    )
+    for key in ("local", "coach"):
+        r = report[key]
+        require(
+            len(r["folds"]) == 5 and all(f["overlap"] == 0 for f in r["folds"]),
+            key + " split",
+        )
+        n = sum(f["n"] for f in r["folds"])
+        if key == "local":
+            require(
+                n == 14993
+                and abs(
+                    sum(f["n"] * f["brier"] for f in r["folds"]) / n
+                    - r["model"]["brier"]
+                )
+                < 1e-12,
+                "context Brier",
+            )
+            for k in ("auc", "brier", "logloss", "ece"):
+                require(
+                    abs(
+                        r["model"][k]
+                        - report["models"]["int8"][k]
+                        - r["paired_vs_R4"][k]["delta"]
+                    )
+                    < 1e-10,
+                    k,
+                )
+        else:
+            require(
+                n == 9912
+                and abs(
+                    sum(f["n"] * f["rmse"] ** 2 for f in r["folds"]) / n
+                    - r["model"]["rmse"] ** 2
+                )
+                < 1e-9,
+                "photo RMSE",
+            )
+    offline = read(materials / "offline-qa.json")
+    require(
+        len(offline["runs"]) == 2
+        and all(
+            v["offline_reloads"] == 2
+            and not v["errors"]
+            and not v["overflow"]
+            and not v["http_errors"]
+            and not any(v["axe"].values())
+            for v in offline["runs"]
+        )
+        and benchmark["dist"]["sw.js"] == offline["sw_sha256"],
+        "offline",
     )
     stress = read(materials / "sensitivity.json")
     require(

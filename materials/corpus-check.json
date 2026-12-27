@@ -1,4 +1,8 @@
 {
+  "weights_sha256": "956149a10744995f7e609e37da0fb7dc343b28cee3e97e3df739e90cba66b704",
+  "local_max_abs": 3.3306690738754696e-16,
+  "photo_rgb_probes": 3,
+  "photo_rgb_max_abs": 3.552713678800501e-14,
   "chromium": "158.0.8127.18",
   "rows": 14993,
   "extended_max_abs": 5.551115123125783e-16,
