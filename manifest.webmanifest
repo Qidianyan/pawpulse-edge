@@ -1,0 +1,13 @@
+{
+  "id":"./",
+  "name":"PawPulse Edge · Shelter Studio",
+  "short_name":"PawPulse",
+  "description":"Plan care and track pledges offline. Urus penjagaan dan ikrar sumbangan di luar talian.",
+  "start_url":"./","scope":"./","display":"standalone",
+  "theme_color":"#74324b","background_color":"#fbf9f4",
+  "icons":[
+    {"src":"paw192.png","sizes":"192x192","type":"image/png"},
+    {"src":"paw512.png","sizes":"512x512","type":"image/png"},
+    {"src":"paw512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+  ]
+}
